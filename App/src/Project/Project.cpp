@@ -40,10 +40,17 @@ namespace LM
         std::filesystem::path folder = std::filesystem::path(_Folder) / std::filesystem::path(_Name);
         Ref<Project> project = Ref<Project>(new Project(folder.string()));
 
-        if (std::filesystem::create_directories(project->m_Folder) && Save(project))
+        try
         {
-            project->m_LastBuildCatalog = Catalog::CreateDefaultLastBuildCatalog();
-            return project;
+            if (std::filesystem::create_directories(project->m_Folder) && Save(project))
+            {
+                project->m_LastBuildCatalog = Catalog::CreateDefaultLastBuildCatalog();
+                return project;
+            }
+        }
+        catch (const std::filesystem::filesystem_error& e)
+        {
+            Overlay::Get()->Start(Format("Не удалось создать проект: \n{}", e.what()));
         }
 
         return s_ProjectNotOpen;
