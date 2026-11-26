@@ -64,7 +64,9 @@ endif()
 add_library(${PROJECT_NAME} STATIC)
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES})
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(${PROJECT_NAME} ${OPENGL_LIBRARIES} glm args glfw glew stb imgui nfd)
+# OpenGL после glew: glew статический и ссылается на glX*, а ld --as-needed
+# отбрасывает libGLX, если она стоит в линковке раньше libglew.a
+target_link_libraries(${PROJECT_NAME} glm args glfw glew stb imgui nfd ${OPENGL_LIBRARIES})
 if(NOT WIN32)
     # Plain signature on purpose: keeps X11 transitive for App (MakeScreenshot.cpp).
     target_link_libraries(${PROJECT_NAME} ${X11_LIBRARIES})

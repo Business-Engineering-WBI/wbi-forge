@@ -1,5 +1,6 @@
 import os
 from concurrent.futures import Future, ThreadPoolExecutor
+import platform
 
 from base import ArgsBase, file_format_img, parse_args, print_to_cpp
 from pdf2image import convert_from_bytes, pdfinfo_from_bytes
@@ -7,6 +8,8 @@ from PIL import Image
 from psutil import cpu_count                                                                                            # type: ignore
 
 PREV_MAX_SIZE = 3840 * 2, 2160 * 2
+
+POPPLER_PATH = (r"W:\Programs\poppler-23.07.0\Library\bin" if platform.system() == "Windows" else None)
 
 
 class Args(ArgsBase):
@@ -66,7 +69,7 @@ def process_pdf_img(pdf_bytes: bytes, start_id: int, page_id: int, multi: int, s
                              100 * multi,
                              first_page=start_id + page_id,
                              last_page=start_id + page_id + 1,
-                             poppler_path="W:\\Programs\\poppler-23.07.0\\Library\\bin")[0]
+                             poppler_path=POPPLER_PATH)[0]
 
     save_images(img, page_id, save_path, prev_save_path, need_split)
 
@@ -80,7 +83,7 @@ def prepare_img_raw(args: Args):
     with open(args.catalog_path, "rb") as pdf_file:
         pdf_bytes = pdf_file.read()
 
-    pdf_info = pdfinfo_from_bytes(pdf_bytes, poppler_path="W:\\Programs\\poppler-23.07.0\\Library\\bin")
+    pdf_info = pdfinfo_from_bytes(pdf_bytes, poppler_path=POPPLER_PATH)
     print_to_cpp("PDF информация: " + str(pdf_info))
     # * print("pdfinfo_from_bytes: ", pdfinfo_from_bytes(pdf_bytes))
     start_page = 1                                                                                                      # * pdfinfo_from_bytes["Page_rot"] ???
