@@ -129,9 +129,16 @@ namespace LM
     const std::array kInterpModelSuffixesToRemove = { "_AMATI"sv, "_ASKUP"sv, "_DEREK"sv, "_HT"sv,
                                                       "_PL"sv,    "_LIK"sv,   "_ТИЗ"sv };
 
+#ifdef _WIN32
     const constexpr std::string_view devChromeArgs =
         "--remote-debugging-port=9222 --user-data-dir=\"C:\\chrome-dev\" "
         "\"https://yg1-shop.ru/bitrix/admin/esol_import_excel.php?lang=ru&PROFILE_ID=34\"";
+#else
+    // $HOME раскрывается шеллом при запуске через std::system
+    const constexpr std::string_view devChromeArgs =
+        "--remote-debugging-port=9222 --user-data-dir=\"$HOME/chrome-dev\" "
+        "\"https://yg1-shop.ru/bitrix/admin/esol_import_excel.php?lang=ru&PROFILE_ID=34\"";
+#endif
 
     static const std::array kInterpModelLettersToRemove = {
         std::pair {  " "sv,  ""sv },
@@ -3043,6 +3050,20 @@ namespace LM
                     if (reinterpret_cast<size_t>(result) <= 32)
                     {
                         LOG_WARN("ShellExecute failed: {}", reinterpret_cast<size_t>(result));
+                    }
+                }
+#else
+                if (ImGui::Button("Открыть Dev Chrome"))
+                {
+                    if (std::system("command -v google-chrome > /dev/null 2>&1") != 0)
+                    {
+                        Overlay::Get()->Start("Google Chrome не найден \nУстановите пакет google-chrome-stable");
+                    }
+                    else
+                    {
+                        // Запускаем в фоне, чтобы не блокировать UI до закрытия Chrome
+                        std::system(
+                            ("google-chrome " + std::string(devChromeArgs) + " > /dev/null 2>&1 &").c_str());
                     }
                 }
 #endif

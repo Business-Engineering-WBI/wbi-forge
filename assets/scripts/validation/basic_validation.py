@@ -10,6 +10,7 @@ validate_pipe_threadsh = re.compile(r"^G (#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?)$")
 validate_metric_regexes = [validate_metric_threadsh, validate_unc_like_threadsh, validate_pipe_threadsh]
 
 ALLOWED_JSE_BSG_VALUES = [
+    "ANSI",
     "DIN 2174",
     "DIN 2181",
     "DIN 2181-1",
@@ -19,6 +20,8 @@ ALLOWED_JSE_BSG_VALUES = [
     "DIN 352",
     "DIN 357",
     "DIN 371",
+    "DIN 371/374",
+    "DIN 371/376",
     "DIN 374",
     "DIN 375",
     "DIN 376",
@@ -32,6 +35,7 @@ ALLOWED_JSE_BSG_VALUES = [
     "NORM HELION",
     "NORM ILIX",
     "NORM VERGNANO",
+    "Guhring Standard",
     "ГОСТ 3266-81",
 ]
 
@@ -72,6 +76,14 @@ def validate_jse_bsg(df: pd.DataFrame, page_id: int):
         bsg = df.at[row_idx, "bsg"]
         if pd.isna(bsg) or bsg is None or df.at[row_idx, "constr"] != "ctd_jse_m":
             continue
+
+        if bsg.startswith("~"):
+            df.at[row_idx, "bsg"] = bsg.removeprefix("~")
+
+        if bsg == "DIN/ANSI":
+            df.at[row_idx, "bsg"] = "DIN-ANSI"
+
+        bsg = df.at[row_idx, "bsg"]
 
         if bsg not in ALLOWED_JSE_BSG_VALUES:
             raise ValueError(
