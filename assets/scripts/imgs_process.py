@@ -28,6 +28,8 @@ class Args(ArgsBase):
     imgs_save_path: str = pydantic.Field(description="Папка для сохранения изображений")
     bg_remove_skip_list_path: str = pydantic.Field(
         description="Файл со списком имен изображений (через ';'), для которых не нужно удалять фон", default="")
+    bg_remove_skip_all_pics: bool = pydantic.Field(
+        description="Пропускать удаление фона для всех фото (img_pic); чертежи (img_drw) не затрагивает", default=False)
 
 
 class PrevImgsHashAndMapItem(pydantic.BaseModel):
@@ -165,7 +167,10 @@ def process_images(args: Args):
             log_info_to_cpp(f"Открытие изображения: {img_path}")
             image_base = Image.open(img_abs_path)
 
-            if pathlib.Path(img_path).name not in bg_remove_skip_list:
+            if suffix == "_pic" and args.bg_remove_skip_all_pics:
+                log_info_to_cpp(f"Пропуск удаления фона для изображения (отключено для всех фото): {img_path}")
+                img_extracted = image_base
+            elif pathlib.Path(img_path).name not in bg_remove_skip_list:
                 log_info_to_cpp(f"Удаление фона для изображения: {img_path}")
                 img_extracted = model.inference(
                     image_base,

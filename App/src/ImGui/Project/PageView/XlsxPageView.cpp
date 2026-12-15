@@ -3094,6 +3094,15 @@ namespace LM
     {
         if (ImGui::Begin("Изображения, пропускаемые при удалении фона"))
         {
+            bool isSkipBgRemoveForAllPicImgs = m_Project->GetVariantExcelTables().GetIsSkipBgRemoveForAllPicImgs();
+            if (ImGui::Checkbox("Отключить удаление фона для всех фото (img_pic)", &isSkipBgRemoveForAllPicImgs))
+            {
+                m_Project->GetVariantExcelTables().SetIsSkipBgRemoveForAllPicImgs(isSkipBgRemoveForAllPicImgs);
+            }
+            ImGui::TextWrapped("Чертежи (img_drw) эта настройка не затрагивает.");
+
+            ImGui::Separator();
+
             ImGui::TextWrapped("Список изображений, которые не будут обрабатываться скриптом удаления фона из-за "
                                "особенностей их структуры. "
                                "Каждое имя файла должно быть на новой строке. (Временно строка)");
@@ -3157,6 +3166,12 @@ namespace LM
         std::string bgSkipListPath = m_TMP_SkippedBgRemoveImgNames;
         StrReplaceAll(bgSkipListPath, "\n", ";");
         pythonCommand.AddArg(bgSkipListPath, "--bg_remove_skip_list_path");
+        // Аргумент передается только при включенной настройке: argparse в base.py использует type=bool,
+        // а bool("0") == True, поэтому переданный "0" был бы ошибочно принят за True
+        if (m_Project->GetVariantExcelTables().GetIsSkipBgRemoveForAllPicImgs())
+        {
+            pythonCommand.AddArg(true, "--bg_remove_skip_all_pics");
+        }
 
         ScriptPopup::Get()->AddToQueue(
             pythonCommand,

@@ -142,6 +142,16 @@ namespace LM
         }
     }
 
+    void ProjectVariantExcelTables::SetIsSkipBgRemoveForAllPicImgs(bool _Skip)
+    {
+        if (m_IsSkipBgRemoveForAllPicImgs == _Skip)
+        {
+            return;
+        }
+        m_IsSkipBgRemoveForAllPicImgs = _Skip;
+        SetIsProcessImagesNeedRebuild(true);
+    }
+
     void ProjectVariantExcelTables::SetIsAddExtraInfoNeedRebuild(bool _NeedRebuild)
     {
         IsAddExtraInfoNeedRebuild = _NeedRebuild;

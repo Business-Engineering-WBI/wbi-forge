@@ -171,6 +171,8 @@ namespace LM
     {
         return std::make_tuple(    //
             property(&ProjectVariantExcelTables::m_PageNamesToSkipOnServerImport, "PageNamesToSkipOnServerImport",
+                     { false }),
+            property(&ProjectVariantExcelTables::m_IsSkipBgRemoveForAllPicImgs, "IsSkipBgRemoveForAllPicImgs",
                      { false }));
     }
 

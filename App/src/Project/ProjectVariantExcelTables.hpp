@@ -63,6 +63,9 @@ namespace LM
 
         void TogglePicImgNameToSkipBgRemove(const std::string& _ImgName);
 
+        bool GetIsSkipBgRemoveForAllPicImgs() const { return m_IsSkipBgRemoveForAllPicImgs; }
+        void SetIsSkipBgRemoveForAllPicImgs(bool _Skip);
+
         bool GetIsAddExtraInfoNeedRebuild() const { return IsAddExtraInfoNeedRebuild; }
         void SetIsAddExtraInfoNeedRebuild(bool _NeedRebuild);
 
@@ -91,6 +94,8 @@ namespace LM
         std::vector<std::string> m_PageNamesToSkipOnServerImport;
 
         std::vector<std::string> m_PicImgNamesToSkipBgRemove;
+
+        bool m_IsSkipBgRemoveForAllPicImgs = false;
 
         bool IsAddExtraInfoNeedRebuild = true;
         bool IsProcessImagesNeedRebuild = true;
