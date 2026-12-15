@@ -19,11 +19,11 @@ pip install torch torchvision.venv/lib/python3.14/site-packages --index-url http
 ## Build in release mode:
 
 ```bash
-cmake --preset linux-ninja-gcc-x64 \\
-      -B build/linux-ninja-gcc-x64-release \\
-      -DCMAKE_BUILD_TYPE=Release \\
+cmake --preset linux-ninja-gcc-x64 \
+      -B build/linux-ninja-gcc-x64-release \
+      -DCMAKE_BUILD_TYPE=Release \
       -DSANITIZE=OFF
-cmake --build build/linux-ninja-gcc-x64-release -j$(nproc)\
+cmake --build build/linux-ninja-gcc-x64-release -j$(nproc)
 ```
 
 Run from project folder with working dir as project dir root

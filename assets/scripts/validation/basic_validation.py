@@ -2,12 +2,17 @@ import re
 
 import pandas as pd
 
-validate_metric_threadsh = re.compile(r"^M(\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
+validate_metric_threadsh = re.compile(r"^(M|MJ)(\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
+validate_tr_threadsh = re.compile(r"^Tr (\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
 validate_unc_like_threadsh = re.compile(
-    r"^(#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?) - (\d+(?:[.]\d+)?) (UNC|UNF|UNJC|UNJF|NPT|NPTF)$")
-validate_pipe_threadsh = re.compile(r"^G (#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?)$")
+    r"^(#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?) - (\d+(?:[.]\d+)?) (UNC|UNF|UNS|UNEF|UN|UNJC|UNJF|NPT|NPTF|BSW)$")
+validate_pipe_threadsh = re.compile(r"^(G|Rp|Rc|R) (#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?)$")
+validate_pg_threadsh = re.compile(r"^Pg (\d+(?:[.]\d+)?)(-\d+)$")
 
-validate_metric_regexes = [validate_metric_threadsh, validate_unc_like_threadsh, validate_pipe_threadsh]
+validate_thread_regexes = [
+    validate_metric_threadsh, validate_tr_threadsh, validate_unc_like_threadsh, validate_pipe_threadsh,
+    validate_pg_threadsh
+]
 
 ALLOWED_JSE_BSG_VALUES = [
     "ANSI",
@@ -17,6 +22,8 @@ ALLOWED_JSE_BSG_VALUES = [
     "DIN 2182",
     "DIN 2183",
     "DIN 2184-1",
+    "DIN 2184-1-B",
+    "DIN 2184-2",
     "DIN 352",
     "DIN 357",
     "DIN 371",
@@ -32,6 +39,7 @@ ALLOWED_JSE_BSG_VALUES = [
     "DIN-ANSI",
     "ISO 529",
     "JIS",
+    "PWZ-NORM",
     "NORM HELION",
     "NORM ILIX",
     "NORM VERGNANO",
@@ -58,7 +66,7 @@ def normalize_and_validate_threadsh_fields(df: pd.DataFrame, page_id: int):
         threadsh = df.at[row_idx, "threadsh"]
 
         is_one_of_the_valid_formats = False
-        for regex in validate_metric_regexes:
+        for regex in validate_thread_regexes:
             if regex.match(str(threadsh)):
                 is_one_of_the_valid_formats = True
                 break
