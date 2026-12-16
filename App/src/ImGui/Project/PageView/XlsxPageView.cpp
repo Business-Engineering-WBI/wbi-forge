@@ -520,8 +520,7 @@ namespace LM
                         ImGui::TableSetColumnIndex(static_cast<int>(colId + 1));
 
                         auto& t = tableData[rowId][colId].Value;
-                        bool isColHovered =
-                            headerData.HoveredCol.has_value() && headerData.HoveredCol.value() == colId;
+                        bool isColHovered = headerData.HoveredCol.has_value() && headerData.HoveredCol.value() == colId;
 
                         PushCellFrameBgColor(tableData, isRowHovered, isColHovered, rowId, colId, selectionRegion);
                         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, { framePaddingX, framePaddingY });
@@ -2242,9 +2241,9 @@ namespace LM
         headerWidths.assign(colsCount + 1, 0.0f);
         m_TableWidthsCache.ColumnWidths.assign(colsCount + 1, 0.0f);
 
-        headerWidths[0] = std::max(
-            ImGui::CalcTextSize(std::to_string(_TableData.size()).c_str()).x + kTableFramePaddingX * 2.0f,
-            ImGui::CalcTextSize("  . . .  ").x);
+        headerWidths[0] =
+            std::max(ImGui::CalcTextSize(std::to_string(_TableData.size()).c_str()).x + kTableFramePaddingX * 2.0f,
+                     ImGui::CalcTextSize("  . . .  ").x);
 
         if (_TableData.empty())
         {
@@ -2281,8 +2280,7 @@ namespace LM
             ImGui::PopStyleVar();
 
             // Защита от изменения таблицы во время отрисовки заголовка
-            const size_t colsCount =
-                std::min(_ColsCount, _TableData.empty() ? 0 : _TableData[0].size());
+            const size_t colsCount = std::min(_ColsCount, _TableData.empty() ? 0 : _TableData[0].size());
 
             for (size_t colId = 0; colId < colsCount; ++colId)
             {
@@ -3062,8 +3060,7 @@ namespace LM
                     else
                     {
                         // Запускаем в фоне, чтобы не блокировать UI до закрытия Chrome
-                        std::system(
-                            ("google-chrome " + std::string(devChromeArgs) + " > /dev/null 2>&1 &").c_str());
+                        std::system(("google-chrome " + std::string(devChromeArgs) + " > /dev/null 2>&1 &").c_str());
                     }
                 }
 #endif
@@ -3081,7 +3078,13 @@ namespace LM
                               ImGui::Text("Это может занять несколько минут");
                               ImGui::Text("После его завершения можно закрыть это окно");
                           },
-                          [this](int) { m_Project->GetVariantExcelTables().SetIsAddExtraInfoNeedRebuild(false); } });
+                          [this](int _ReturnCode) {
+                              if (_ReturnCode == 0)
+                              {
+                                  m_Project->GetVariantExcelTables().SetIsAddExtraInfoNeedRebuild(false);
+                              }
+                          },
+                          /*IsStartOnPrevFail=*/false });
                 }
 
                 ImGui::TreePop();
@@ -3133,14 +3136,20 @@ namespace LM
         pythonCommand.AddPathArg(m_Project->GetVariantExcelTablesHelpers().GetRelativeImgsNoConditionPath(),
                                  "--no_condition_img_folder");
 
-        ScriptPopup::Get()->AddToQueue(
-            pythonCommand, { "Заполнение данных по правилам",
-                             []() {
-                                 ImGui::Text("Работает скрипт заполнения данных по правилам");
-                                 ImGui::Text("Это может занять несколько минут");
-                                 ImGui::Text("После его завершения можно закрыть это окно");
-                             },
-                             [this](int) { m_Project->GetVariantExcelTables().SetIsAddExtraInfoNeedRebuild(false); } });
+        ScriptPopup::Get()->AddToQueue(pythonCommand,
+                                       { "Заполнение данных по правилам",
+                                         []() {
+                                             ImGui::Text("Работает скрипт заполнения данных по правилам");
+                                             ImGui::Text("Это может занять несколько минут");
+                                             ImGui::Text("После его завершения можно закрыть это окно");
+                                         },
+                                         [this](int _ReturnCode) {
+                                             if (_ReturnCode == 0)
+                                             {
+                                                 m_Project->GetVariantExcelTables().SetIsAddExtraInfoNeedRebuild(false);
+                                             }
+                                         },
+                                         /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::ProcessImages(bool _IsNeedRunWithoutCheckIsDone)
@@ -3174,14 +3183,19 @@ namespace LM
         }
 
         ScriptPopup::Get()->AddToQueue(
-            pythonCommand,
-            { "Обработка изображений",
-              []() {
-                  ImGui::Text("Работает скрипт обработки изображений");
-                  ImGui::Text("Это может занять несколько минут");
-                  ImGui::Text("После его завершения можно закрыть это окно");
-              },
-              [this](int) { m_Project->GetVariantExcelTables().SetIsProcessImagesNeedRebuild(false); } });
+            pythonCommand, { "Обработка изображений",
+                             []() {
+                                 ImGui::Text("Работает скрипт обработки изображений");
+                                 ImGui::Text("Это может занять несколько минут");
+                                 ImGui::Text("После его завершения можно закрыть это окно");
+                             },
+                             [this](int _ReturnCode) {
+                                 if (_ReturnCode == 0)
+                                 {
+                                     m_Project->GetVariantExcelTables().SetIsProcessImagesNeedRebuild(false);
+                                 }
+                             },
+                             /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::UploadImagesAndPrepareXlsxForWbiTools(bool _IsNeedRunWithoutCheckIsDone)
@@ -3212,9 +3226,13 @@ namespace LM
                   ImGui::Text("Это может занять несколько минут");
                   ImGui::Text("После его завершения можно закрыть это окно");
               },
-              [this](int) {
-                  m_Project->GetVariantExcelTables().SetIsUploadImagesAndPrepareXlsxForWbiToolsNeedRebuild(false);
-              } });
+              [this](int _ReturnCode) {
+                  if (_ReturnCode == 0)
+                  {
+                      m_Project->GetVariantExcelTables().SetIsUploadImagesAndPrepareXlsxForWbiToolsNeedRebuild(false);
+                  }
+              },
+              /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::ViewNotInDbAdintFields(bool _IsNeedRunWithoutCheckIsDone)
@@ -3239,7 +3257,8 @@ namespace LM
                                              ImGui::Text("Это может занять несколько минут");
                                              ImGui::Text("После его завершения можно закрыть это окно");
                                          },
-                                         [](int) {} });
+                                         [](int) {},
+                                         /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::AddNotInDbAdintFieldsToServer(bool _IsNeedRunWithoutCheckIsDone)
@@ -3264,7 +3283,8 @@ namespace LM
                                  ImGui::Text("Это может занять несколько минут");
                                  ImGui::Text("После его завершения можно закрыть это окно");
                              },
-                             [](int) {} });
+                             [](int) {},
+                             /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::ImportDataToWbiToolsServer(bool _IsNeedRunWithoutCheckIsDone)
@@ -3294,7 +3314,13 @@ namespace LM
                   ImGui::Text("Это может занять несколько минут");
                   ImGui::Text("После его завершения можно закрыть это окно");
               },
-              [this](int) { m_Project->GetVariantExcelTables().SetIsImportDataToWbiToolsServerNeedRebuild(false); } });
+              [this](int _ReturnCode) {
+                  if (_ReturnCode == 0)
+                  {
+                      m_Project->GetVariantExcelTables().SetIsImportDataToWbiToolsServerNeedRebuild(false);
+                  }
+              },
+              /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::UploadImagesForYg1Shop(bool _IsNeedRunWithoutCheckIsDone)
@@ -3315,14 +3341,19 @@ namespace LM
                                  "--imgs_path");
 
         ScriptPopup::Get()->AddToQueue(
-            pythonCommand,
-            { "Загрузка изображений для yg1-shop",
-              []() {
-                  ImGui::Text("Работает скрипт загрузки изображений для yg1-shop");
-                  ImGui::Text("Это может занять несколько минут");
-                  ImGui::Text("После его завершения можно закрыть это окно");
-              },
-              [this](int) { m_Project->GetVariantExcelTables().SetIsUploadImagesForYg1ShopNeedRebuild(false); } });
+            pythonCommand, { "Загрузка изображений для yg1-shop",
+                             []() {
+                                 ImGui::Text("Работает скрипт загрузки изображений для yg1-shop");
+                                 ImGui::Text("Это может занять несколько минут");
+                                 ImGui::Text("После его завершения можно закрыть это окно");
+                             },
+                             [this](int _ReturnCode) {
+                                 if (_ReturnCode == 0)
+                                 {
+                                     m_Project->GetVariantExcelTables().SetIsUploadImagesForYg1ShopNeedRebuild(false);
+                                 }
+                             },
+                             /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::GenerateYg1ShopCombinedXlsx(bool _IsNeedRunWithoutCheckIsDone)
@@ -3353,7 +3384,13 @@ namespace LM
                   ImGui::Text("Это может занять несколько минут");
                   ImGui::Text("После его завершения можно закрыть это окно");
               },
-              [this](int) { m_Project->GetVariantExcelTables().SetIsGenerateYg1ShopCombinedXlsxNeedRebuild(false); } });
+              [this](int _ReturnCode) {
+                  if (_ReturnCode == 0)
+                  {
+                      m_Project->GetVariantExcelTables().SetIsGenerateYg1ShopCombinedXlsxNeedRebuild(false);
+                  }
+              },
+              /*IsStartOnPrevFail=*/false });
     }
 
     void XlsxPageView::PushHistory(XlsxPageViewData& _XlsxViewData)

@@ -8,6 +8,11 @@ namespace LM
 {
     void ScriptPopup::AddToQueue(const PythonCommand& _Command, const ScriptPopupProps& _Props)
     {
+        // Новая цепочка команд не должна отменяться из-за ошибки в предыдущей цепочке
+        if (m_ScriptsQueue.empty() && m_ScriptRuningState.load() == ScriptPopupRuningState::kFinished)
+        {
+            m_ScritpReturnCode = 0;
+        }
         m_ScriptsQueue.push(std::make_pair(_Command, _Props));
     }
 
