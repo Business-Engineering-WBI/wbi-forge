@@ -82,7 +82,7 @@ def normalize_and_validate_threadsh_fields(df: pd.DataFrame, page_id: int):
 def validate_jse_bsg(df: pd.DataFrame, page_id: int):
     for row_idx in df.index:
         bsg = df.at[row_idx, "bsg"]
-        if pd.isna(bsg) or bsg is None or df.at[row_idx, "constr"] != "ctd_jse_m":
+        if pd.isna(bsg) or bsg is None or str(bsg).strip() == "" or df.at[row_idx, "constr"] != "ctd_jse_m":
             continue
 
         if bsg.startswith("~"):
