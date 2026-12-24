@@ -5,7 +5,7 @@ import pandas as pd
 validate_metric_threadsh = re.compile(r"^(M|MJ)(\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
 validate_tr_threadsh = re.compile(r"^Tr (\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
 validate_unc_like_threadsh = re.compile(
-    r"^(#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?) - (\d+(?:[.]\d+)?) (UNC|UNF|UNS|UNEF|UN|UNJC|UNJF|NPT|NPTF|BSW)$")
+    r"^(#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?) - (\d+(?:[.]\d+)?) (UNC|UNF|UNS|UNEF|UN|UNJC|UNJF|NPT|NPTF|NPSC|BSW|BSF)$")
 validate_pipe_threadsh = re.compile(r"^(G|Rp|Rc|R) (#?\d+|\d+(?:[ ]\d+\/\d+|\/\d+)?\"?)$")
 validate_pg_threadsh = re.compile(r"^Pg (\d+(?:[.]\d+)?)(-\d+)$")
 
@@ -16,6 +16,7 @@ validate_thread_regexes = [
 
 ALLOWED_JSE_BSG_VALUES = [
     "ANSI",
+    "DIN",
     "DIN 2174",
     "DIN 2181",
     "DIN 2181-1",
