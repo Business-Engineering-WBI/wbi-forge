@@ -1,6 +1,9 @@
+import json
 import re
 
 import pandas as pd
+
+GEN_FIELDS_PATH = "./assets/constructions/gen_fields.json"
 
 validate_metric_threadsh = re.compile(r"^(M|MJ)(\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
 validate_tr_threadsh = re.compile(r"^Tr (\d+(?:[.]\d+)?)[x](\d+(?:[.]\d+)?)$")
@@ -106,6 +109,23 @@ def validate_bsg(df: pd.DataFrame, page_id: int):
 
     for func in [validate_jse_bsg]:
         func(df, page_id)
+
+
+def validate_required_fields(df: pd.DataFrame, page_id: int):
+    with open(GEN_FIELDS_PATH, encoding="utf-8") as f:
+        gen_fields = json.load(f)
+
+    required_fields = {field["fieldname"] for field in gen_fields if field.get("allownulls") is False}
+
+    for col in df.columns:
+        if col not in required_fields:
+            continue
+
+        for row_idx in df.index:
+            value = df.at[row_idx, col]
+            if pd.isna(value) or value is None or (isinstance(value, str) and value.strip() == ""):
+                raise ValueError(
+                    f"Обязательное поле '{col}' на странице '{page_id}', строка '{row_idx}' не может быть пустым.")
 
 
 def validate_basic_lengths(df: pd.DataFrame, page_id: int):

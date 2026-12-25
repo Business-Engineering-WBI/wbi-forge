@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pydantic
-from validation.basic_validation import normalize_and_validate_threadsh_fields, validate_basic_lengths, validate_bsg
+from validation.basic_validation import (normalize_and_validate_threadsh_fields, validate_basic_lengths, validate_bsg,
+                                         validate_required_fields)
 from base import (ArgsBase, log_info_to_cpp, log_warning_to_cpp, log_error_to_cpp, remove_model_suffix,
                   resolve_project_path, start_program, to_project_relative_path)
 from pydantic import BaseModel
@@ -407,6 +408,7 @@ def run_post_transform_checks(df: pd.DataFrame, page_id: int):
     validate_basic_lengths(df, page_id)
 
     validate_bsg(df, page_id)
+    validate_required_fields(df, page_id)
 
 
 # def select_img_folder_with_suffix(base_folder: str) -> str:
